@@ -1,29 +1,67 @@
-# StoryGraph API
+# StoryGraph API (Unofficial)
 
-An unofficial REST API for fetching book and user reading data from [The StoryGraph](https://app.thestorygraph.com/), designed to be called directly over HTTP from any language or platform without installing a language-specific package.
+An **unofficial** REST API for fetching book metadata and user reading lists from [The StoryGraph](https://app.thestorygraph.com/).
 
-> [!NOTE]
-> **Project Transition Notice:** This repository previously hosted the `storygraph-api` Python package (`v0.2.1`). That package is now archived and no longer actively maintained—all original package code and documentation have been moved to the [`legacy/`](./legacy) directory (see [`legacy/README.md`](./legacy/README.md)).
->
-> Development is now focused on building a standalone, public HTTP REST API (removing the old Selenium dependency in favor of lightweight HTTP scraping and caching).
+Live Base URL: **`https://storygraphapi.tech`** (Interactive API Reference at [`/docs`](https://storygraphapi.tech/docs))
 
-## Status
+## Endpoints
 
-**In Progress** — Currently migrating away from the legacy Python package and exploring non-Selenium scraping and REST API architecture.
+| Method | Endpoint | Description |
+| :--- | :--- | :--- |
+| `GET` | `/v1/books/{book_id}` | Fetch book details, rating, tags, short & long descriptions, and content warnings |
+| `GET` | `/v1/search?q={query}&page=1` | Search the StoryGraph catalog *(supports `X-Storygraph-Cookie`)* |
+| `GET` | `/v1/users/{username}/currently-reading?page=1` | Fetch a user's currently-reading shelf *(supports `X-Storygraph-Cookie`)* |
+| `GET` | `/v1/users/{username}/to-read?page=1` | Fetch a user's to-read shelf *(supports `X-Storygraph-Cookie`)* |
+| `GET` | `/v1/users/{username}/books-read?page=1` | Fetch a user's books-read shelf *(supports `X-Storygraph-Cookie`)* |
 
-### Planned Capabilities
-- **Book Details**: Fetch metadata, ratings, descriptions, tags, and content warnings by book ID.
-- **Book Search**: Search StoryGraph's catalog and receive structured JSON results.
-- **User Lists**: Fetch reading lists (`currently-reading`, `to-read`, `books-read`) for public profiles using a user-supplied session token header.
+## Authentication (`X-Storygraph-Cookie`)
+
+Public book lookups work without any authentication.
+
+Passing your StoryGraph `remember_user_token` cookie via the `X-Storygraph-Cookie` request header is recommended when:
+* Accessing private user reading shelves.
+* A search or user-list request encounters an upstream HTTP `502` or `403` response.
+
+Authenticated user-shelf responses are isolated per token and return `Cache-Control: private, max-age=300`, so they are never shared with other users. Search results remain publicly cached because they represent catalog data rather than user data.
+
+## Rate Limiting & Caching
+
+* **Rate limit:** 30 requests per minute per IP (`429 Too Many Requests` with `Retry-After`).
+* **Server caching:**
+  * Book details: **7 days** (`604800s`, public)
+  * Search results: **24 hours** (`86400s`, public)
+  * User reading shelves: **5 minutes** (`300s`, public when unauthenticated, private per token when authenticated)
+* Every response includes `meta.cached` and standard `Cache-Control` headers.
+
 
 ## Legacy Python Package
 
-If you are looking for the older `pip install storygraph-api` package, its source code and usage instructions are preserved in [`legacy/`](./legacy).
+Before becoming a REST API, this repository hosted the `storygraph-api` Python package (`v0.2.1`), available on [PyPI (`storygraph-api`)](https://pypi.org/project/storygraph-api/). That package is now archived and no longer maintained; its source code and original documentation are preserved in [`./legacy`](./legacy) (see [`legacy/README.md`](./legacy/README.md)).
+
+## Local Development
+
+```bash
+python3 -m venv venv
+source venv/bin/activate
+pip install -r requirements.txt
+cp .env.example .env
+uvicorn app.main:app --reload
+```
+
+Run tests:
+```bash
+pytest -v
+```
+
 
 ## Contributing
 
-Bug reports, suggestions, and pull requests are welcome! Please open an issue on [GitHub](https://github.com/ym496/storygraph-api/issues) to discuss changes.
+Bug reports, suggestions, and pull requests are welcome! Open an issue on [GitHub](https://github.com/ym496/storygraph-api/issues) to discuss changes.
 
 ## License
 
 This project is licensed under the [MIT License](./LICENSE).
+
+## Disclaimer
+
+This project is **unofficial** and is not affiliated with, endorsed by, or connected to The StoryGraph.
