@@ -1,4 +1,4 @@
-# StoryGraph API (Unofficial)
+# StoryGraph API
 
 An **unofficial** REST API for fetching book metadata and user reading lists from [The StoryGraph](https://app.thestorygraph.com/).
 
