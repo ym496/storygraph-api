@@ -4,7 +4,12 @@ from fastapi.testclient import TestClient
 
 from app.main import app
 from app.schemas.book import BookData, BookSummary, Pagination
-from app.services.cache import InMemoryTTLCache, _decode_value, _encode_value
+from app.services.cache import (
+    InMemoryTTLCache,
+    _decode_value,
+    _encode_value,
+    _normalize_redis_url,
+)
 from app.services.http_client import get_http_client
 
 
@@ -46,3 +51,15 @@ def test_shared_http_client_lifespan() -> None:
         assert client.get("/docs").status_code == 200
 
     assert get_http_client() is None
+
+
+def test_normalize_redis_url_upgrades_upstash_tls() -> None:
+    """Upstash URLs strip quotes/whitespace and enforce rediss:// TLS."""
+    assert (
+        _normalize_redis_url(' "redis://default:pw@my-db.upstash.io:6379" ')
+        == "rediss://default:pw@my-db.upstash.io:6379"
+    )
+    assert (
+        _normalize_redis_url("rediss://default:pw@my-db.upstash.io:6379")
+        == "rediss://default:pw@my-db.upstash.io:6379"
+    )

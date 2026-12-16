@@ -1,12 +1,15 @@
 """TTL cache with bounded in-memory LRU fallback and optional Redis backend."""
 
 import json
+import logging
 import time
 from collections import OrderedDict
 from typing import Any
 
 from app.config import settings
 from app.schemas.book import BookData, BookSummary, Pagination
+
+logger = logging.getLogger("uvicorn.error")
 
 
 class InMemoryTTLCache:
@@ -79,22 +82,34 @@ def _decode_value(raw: str) -> Any:
     return payload
 
 
+def _normalize_redis_url(raw_url: str) -> str:
+    url = raw_url.strip().strip('"').strip("'")
+    if "upstash.io" in url and url.startswith("redis://"):
+        url = "rediss://" + url[len("redis://") :]
+    return url
+
+
 class RedisTTLCache:
     """Redis-backed TTL cache with automatic fallback to bounded in-memory LRU."""
 
     def __init__(self, redis_url: str, fallback: InMemoryTTLCache) -> None:
         self._fallback = fallback
         self._client: Any = None
+        normalized_url = _normalize_redis_url(redis_url)
         try:
             import redis  # type: ignore[import-not-found]
 
-            self._client = redis.from_url(
-                redis_url,
+            client = redis.from_url(
+                normalized_url,
                 decode_responses=True,
-                socket_connect_timeout=2,
-                socket_timeout=2,
+                socket_connect_timeout=5,
+                socket_timeout=5,
             )
-        except Exception:
+            client.ping()
+            self._client = client
+            logger.info("Connected to Redis cache backend.")
+        except Exception as exc:
+            logger.warning("Redis unavailable, falling back to in-memory cache: %s", exc)
             self._client = None
 
     def get(self, key: str) -> Any | None:
@@ -105,8 +120,8 @@ class RedisTTLCache:
                 if raw is not None:
                     return _decode_value(raw)
                 return None
-            except Exception:
-                pass
+            except Exception as exc:
+                logger.warning("Redis GET failed for %s: %s", key, exc)
         return self._fallback.get(key)
 
     def set(self, key: str, value: Any, ttl_seconds: int) -> None:
@@ -117,8 +132,8 @@ class RedisTTLCache:
             try:
                 self._client.setex(key, ttl_seconds, _encode_value(value))
                 return
-            except Exception:
-                pass
+            except Exception as exc:
+                logger.warning("Redis SETEX failed for %s: %s", key, exc)
         self._fallback.set(key, value, ttl_seconds)
 
     def clear(self) -> None:

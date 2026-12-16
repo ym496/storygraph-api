@@ -2,6 +2,7 @@
 
 from fastapi.testclient import TestClient
 
+from app.config import settings
 from app.main import app
 
 client = TestClient(app)
@@ -36,9 +37,9 @@ def test_docs_endpoints_and_openapi_schema() -> None:
 
     schema = client.get("/openapi.json").json()
     info = schema["info"]
-    assert info["title"] == "StoryGraph API (Unofficial)"
+    assert info["title"] == settings.app_name
     assert info["license"]["name"] == "MIT"
-    assert schema["servers"][0]["url"] == "https://storygraphapi.tech"
+    assert schema["servers"][0]["url"] == settings.api_base_url.rstrip("/")
     assert info["description"].startswith("An **unofficial** REST API")
     assert "# Information" in info["description"]
     assert "## Rate Limiting" in info["description"]
