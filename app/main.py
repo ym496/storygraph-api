@@ -201,8 +201,12 @@ async def redoc_docs() -> HTMLResponse:
     <div id="redoc-container"></div>
     <script type="module">
       import {{ init }} from "https://cdn.redoc.ly/redoc/v3.x/bundles/redoc.standalone.js";
+      const spec = await fetch("/openapi.json").then((r) => r.json());
+      if (spec.info) {{
+        spec.info.version = "";
+      }}
       init(
-        "/openapi.json",
+        spec,
         {{
           hideDownloadButtons: true,
           navigation: {{ actions: {{ hide: true }} }},

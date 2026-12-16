@@ -19,7 +19,7 @@ class Settings:
     """Runtime settings for the StoryGraph REST API."""
 
     app_name: str = os.getenv("APP_NAME", "StoryGraph API")
-    app_version: str = os.getenv("APP_VERSION", "0.1.0")
+    app_version: str = os.getenv("APP_VERSION", "1.0.0")
     api_base_url: str = os.getenv("API_BASE_URL", "https://storygraphapi.tech")
     storygraph_base_url: str = os.getenv(
         "STORYGRAPH_BASE_URL", "https://app.thestorygraph.com"

@@ -25,6 +25,7 @@ def test_docs_endpoints_and_openapi_schema() -> None:
     docs_res = client.get("/docs")
     assert docs_res.status_code == 200
     assert "hideDownloadButtons: true" in docs_res.text
+    assert 'spec.info.version = ""' in docs_res.text
     assert "overscroll-behavior: none" in docs_res.text
     assert "redoc/v3.x/bundles/redoc.standalone.js" in docs_res.text
     assert "padding-bottom" in docs_res.text
@@ -38,6 +39,7 @@ def test_docs_endpoints_and_openapi_schema() -> None:
     schema = client.get("/openapi.json").json()
     info = schema["info"]
     assert info["title"] == settings.app_name
+    assert info["version"] == settings.app_version
     assert info["license"]["name"] == "MIT"
     assert schema["servers"][0]["url"] == settings.api_base_url.rstrip("/")
     assert info["description"].startswith("An **unofficial** REST API")
