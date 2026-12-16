@@ -2,7 +2,7 @@
 
 An **unofficial** REST API for fetching book metadata and user reading lists from [The StoryGraph](https://app.thestorygraph.com/).
 
-Live Base URL: **`https://storygraphapi.tech`** (Interactive API Reference at [`/docs`](https://storygraphapi.tech/docs))
+API Reference Documentation: https://storygraphapi.tech/docs
 
 ## Endpoints
 
