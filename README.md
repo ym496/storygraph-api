@@ -36,7 +36,7 @@ Authenticated user-shelf responses are isolated per token and return `Cache-Cont
 
 ## Legacy Python Package
 
-Before becoming a REST API, this repository hosted the `storygraph-api` Python package (`v0.2.1`), available on [PyPI (`storygraph-api`)](https://pypi.org/project/storygraph-api/). That package is now archived and no longer maintained; its source code and original documentation are preserved in [`./legacy`](./legacy) (see [`legacy/README.md`](./legacy/README.md)).
+Before becoming a REST API, this repository hosted the `storygraph-api` Python package (`v0.2.1`), available on [PyPI (`storygraph-api`)](https://pypi.org/project/storygraph-api/). That package is now archived and no longer maintained; its source code and original documentation are preserved on the [`legacy` branch](https://github.com/ym496/storygraph-api/tree/legacy).
 
 ## Local Development
 
